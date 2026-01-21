@@ -1,0 +1,7 @@
+- name: Deploiement du VNF Firewall
+  hosts: localhost
+  gather_facts: no
+  tasks:
+    - name: Lancer le conteneur Firewall
+      # CORRECTION : On map sur le port 8082 pour eviter le conflit avec Camunda (8080)
+      command: docker run -d --name vnf-firewall -p 8082:8080 -e REQUEST_VALIDATION=true wallarm/api-firewall

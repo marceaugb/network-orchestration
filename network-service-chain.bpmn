@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="NetworkServiceChain" name="Network Service Chain" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent_1" name="Start Deployment">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_DeployFirewall" name="Deploy Firewall" camunda:type="external" camunda:topic="deploy_firewall">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_DeployFirewall" />
+    <bpmn:serviceTask id="Task_DeployLB" name="Deploy Load Balancer" camunda:type="external" camunda:topic="deploy_loadbalancer">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_DeployFirewall" targetRef="Task_DeployLB" />
+    <bpmn:serviceTask id="Task_DeployWeb" name="Deploy Web Server" camunda:type="external" camunda:topic="deploy_webserver">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_DeployLB" targetRef="Task_DeployWeb" />
+    <bpmn:serviceTask id="Task_TestNetwork" name="Test Network Flow" camunda:type="external" camunda:topic="test_network_flow">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_DeployWeb" targetRef="Task_TestNetwork" />
+    <bpmn:endEvent id="EndEvent_1" name="End Deployment">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_TestNetwork" targetRef="EndEvent_1" />
+  </bpmn:process>
+</bpmn:definitions>

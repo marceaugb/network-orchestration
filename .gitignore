@@ -1,0 +1,25 @@
+# --- Environnements Python ---
+venv_opera/
+venv/
+__pycache__/
+*.pyc
+
+# --- Moteur Camunda (Dossiers systèmes) ---
+internal/
+configuration/
+camunda-h2-default/
+.opera/
+
+# --- Fichiers binaires et scripts Camunda ---
+*.jar
+*.bat
+start.sh
+shutdown.sh
+LICENSE*
+NOTICE
+README.txt
+
+# --- Logs et fichiers temporaires ---
+*.log
+.DS_Store
+*.db

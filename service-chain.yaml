@@ -1,0 +1,60 @@
+tosca_definitions_version: tosca_simple_yaml_1_3
+
+description: Chaine de services reseau (Firewall -> LB -> Web) orchestree avec xOpera.
+
+node_types:
+  vnf.nodes.Container:
+    derived_from: tosca.nodes.Root   # CORRECTION : On utilise Root pour eviter l'erreur "Missing host"
+    properties:
+      image:
+        type: string
+        description: Image Docker a utiliser
+        required: false
+    interfaces:
+      Standard:
+        type: tosca.interfaces.node.lifecycle.Standard
+
+topology_template:
+  node_templates:
+    # -----------------------------
+    # 1. Firewall (Point d'entree)
+    # -----------------------------
+    Firewall:
+      type: vnf.nodes.Container
+      properties:
+        image: "wallarm/api-firewall"
+      interfaces:
+        Standard:
+          operations:
+            create:
+              implementation: playbooks/deploy_firewall.yaml
+
+    # -----------------------------
+    # 2. LoadBalancer (Depend du Firewall)
+    # -----------------------------
+    LoadBalancer:
+      type: vnf.nodes.Container
+      properties:
+        image: "haproxytech/haproxy-alpine"
+      requirements:
+        - dependency: Firewall
+      interfaces:
+        Standard:
+          operations:
+            create:
+              implementation: playbooks/deploy_loadbalancer.yaml
+
+    # -----------------------------
+    # 3. WebServer (Depend du LB)
+    # -----------------------------
+    WebServer:
+      type: vnf.nodes.Container
+      properties:
+        image: "nginx"
+      requirements:
+        - dependency: LoadBalancer
+      interfaces:
+        Standard:
+          operations:
+            create:
+              implementation: playbooks/deploy_webserver.yaml

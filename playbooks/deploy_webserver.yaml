@@ -1,0 +1,6 @@
+- name: Deploiement du VNF Web Server
+  hosts: localhost
+  gather_facts: no
+  tasks:
+    - name: Lancer le conteneur Web Server
+      command: docker run -d --name vnf-web -p 8081:80 nginx

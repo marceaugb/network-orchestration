@@ -1,0 +1,6 @@
+- name: Deploiement du VNF Load Balancer
+  hosts: localhost
+  gather_facts: no
+  tasks:
+    - name: Lancer le conteneur Load Balancer
+      command: docker run -d --name vnf-lb -p 9090:80 haproxytech/haproxy-alpine

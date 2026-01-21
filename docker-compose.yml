@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # -------------------------------
+  # Firewall VNF (Wallarm)
+  # -------------------------------
+  firewall:
+    image: wallarm/api-firewall
+    container_name: vnf-firewall
+    ports:
+      - "8080:8080"   # Port externe pour tester l'API
+    networks:
+      - net-chain
+    # CORRECTION : Variable obligatoire pour éviter le crash au démarrage
+    environment:
+      - REQUEST_VALIDATION=true 
+      - SERVER_PORT=8080
+    restart: unless-stopped
+
+  # -------------------------------
+  # Load Balancer (HAProxy)
+  # -------------------------------
+  loadbalancer:
+    image: haproxytech/haproxy-alpine
+    container_name: vnf-lb
+    ports:
+      - "9090:80"     # Port d'entrée du LB
+    depends_on:
+      - firewall
+      - webserver
+    networks:
+      - net-chain
+    restart: unless-stopped
+
+  # -------------------------------
+  # Web Server (Nginx)
+  # -------------------------------
+  webserver:
+    image: nginx
+    container_name: vnf-web
+    ports:
+      - "8081:80"   # Accès direct pour test
+    networks:
+      - net-chain
+    restart: unless-stopped
+
+# -------------------------------
+# Réseau
+# -------------------------------
+networks:
+  net-chain:
+    driver: bridge
